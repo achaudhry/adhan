@@ -134,20 +134,20 @@ class PrayTimes():
 	def __init__(self, method = "MWL") :
 
 		# set methods defaults
-		for method, config in self.methods.items():
+		for method_name, config in self.methods.items():
 			for name, value in self.defaultParams.items():
 				if not name in config['params'] or config['params'][name] is None:
 					config['params'][name] = value
 
-		# initialize settings
+		# initialize per-instance settings
+		self.settings = dict(self.settings)
 		self.calcMethod = method if method in self.methods else 'MWL'
 		params = self.methods[self.calcMethod]['params']
 		for name, value in params.items():
 			self.settings[name] = value
 
-		# init time offsets
-		for name in self.timeNames:
-			self.offset[name] = 0
+		# init per-instance time offsets
+		self.offset = {name: 0 for name in self.timeNames}
 
 
 	#-------------------- Interface Functions --------------------
@@ -161,7 +161,7 @@ class PrayTimes():
 		self.settings.update(params)
 
 	def tune(self, timeOffsets):
-		self.offsets.update(timeOffsets)
+		self.offset.update(timeOffsets)
 
 	def getMethod(self):
 		return self.calcMethod
